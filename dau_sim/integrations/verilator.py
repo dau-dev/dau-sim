@@ -6,6 +6,16 @@ from shutil import which
 from ccflow import BaseModel
 from pydantic import ConfigDict
 
+# the names verilator is installed under: its own, and the one the `verilator`
+# wheel gives its command so that it does not shadow an installed verilator
+VERILATOR_COMMANDS = ("verilator", "verilator-cli")
+
+
+def find_verilator() -> str | None:
+    """The path of the verilator on this machine, under the first of
+    ``VERILATOR_COMMANDS`` on PATH, or None when there is none."""
+    return next((path for path in map(which, VERILATOR_COMMANDS) if path is not None), None)
+
 
 class VerilatorUnavailableError(RuntimeError):
     pass
@@ -32,13 +42,15 @@ def run_verilator_testbench(
     sources: Sequence[Path | str],
     top_module: str,
     work_dir: Path | str,
-    verilator: str = "verilator",
+    verilator: str | None = None,
     extra_args: Sequence[str] = (),
     timeout_s: float = 600.0,
 ) -> VerilatorTestbenchResult:
-    verilator_path = which(verilator)
+    # a named command is the one to run; with none named, either of the
+    # names verilator is installed under will do
+    verilator_path = find_verilator() if verilator is None else which(verilator)
     if verilator_path is None:
-        raise VerilatorUnavailableError(f"verilator executable not found: {verilator}")
+        raise VerilatorUnavailableError(f"verilator executable not found: {verilator or ' or '.join(VERILATOR_COMMANDS)}")
     if not top_module:
         raise ValueError("top_module must be non-empty")
 

@@ -13,11 +13,32 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from .verilator import VERILATOR_COMMANDS, find_verilator
+
 DEFAULT_BUILD_ARGS = ("--timing", "-Wno-fatal")
 
 
 class CocotbRunnerUnavailableError(RuntimeError):
     pass
+
+
+def _verilator_runner():
+    """cocotb's Verilator runner, finding verilator under either of the
+    names it is installed under. cocotb itself looks for ``verilator``
+    alone."""
+    try:
+        from cocotb_tools.runner import Verilator
+    except ImportError as exc:  # pragma: no cover - environment-dependent
+        raise CocotbRunnerUnavailableError("cocotb runner not installed (pip install cocotb)") from exc
+
+    class Runner(Verilator):
+        def _simulator_in_path_build_only(self) -> None:
+            executable = find_verilator()
+            if executable is None:
+                raise SystemExit(f"ERROR: verilator executable not found under any of {', '.join(VERILATOR_COMMANDS)}")
+            self.executable = executable
+
+    return Runner()
 
 
 def run_cocotb_testbench(
@@ -41,10 +62,7 @@ def run_cocotb_testbench(
     ``waves`` records a waveform into ``build_dir`` as ``dump.vcd``, which the
     simulation run writes (Verilator under cocotb 2 traces to VCD).
     ``testcase`` runs only the test function of that name."""
-    try:
-        from cocotb_tools.runner import get_runner
-    except ImportError as exc:  # pragma: no cover - environment-dependent
-        raise CocotbRunnerUnavailableError("cocotb runner not installed (pip install cocotb)") from exc
+    runner = _verilator_runner()
 
     if not hdl_toplevel:
         raise ValueError("hdl_toplevel must be non-empty")
@@ -66,7 +84,6 @@ def run_cocotb_testbench(
     # the core learning that headers exist.
     include_dirs = sorted({source_path.parent for source_path in source_paths})
 
-    runner = get_runner("verilator")
     build_kwargs: dict[str, Any] = {"parameters": dict(parameters)} if parameters else {}
     runner.build(
         sources=source_paths,
