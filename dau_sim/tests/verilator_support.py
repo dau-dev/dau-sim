@@ -8,18 +8,20 @@ from __future__ import annotations
 
 import re
 import subprocess
-from shutil import which
 
 import pytest
+
+from dau_sim.integrations.verilator import find_verilator
 
 COCOTB_MIN_VERILATOR = (5, 36)
 
 
 def verilator_version() -> tuple[int, int] | None:
-    if which("verilator") is None:
+    verilator = find_verilator()
+    if verilator is None:
         return None
     try:
-        text = subprocess.run(("verilator", "--version"), capture_output=True, text=True, check=True, timeout=30).stdout
+        text = subprocess.run((verilator, "--version"), capture_output=True, text=True, check=True, timeout=30).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     match = re.search(r"Verilator (\d+)\.(\d+)", text)

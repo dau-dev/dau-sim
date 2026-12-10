@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from dau_sim.integrations.verilator import find_verilator
+
 _VERILATOR_RUNTIME_CACHE: dict[int, tuple[Path, Path]] = {}
 CROSS_SIM_CYCLES = int(os.getenv("DAU_BENCH_CYCLES", "5000"))
 
@@ -183,7 +185,7 @@ def _ensure_backend_available(backend: str) -> None:
         except Exception as exc:  # noqa: BLE001  # any backend-probe failure means the backend is unavailable -> skip
             pytest.skip(f"{backend} unavailable: {exc}")
 
-    if backend in {"verilator-compile-run", "verilator-runtime"} and shutil.which("verilator") is None:
+    if backend in {"verilator-compile-run", "verilator-runtime"} and find_verilator() is None:
         pytest.skip("verilator unavailable: not found on PATH")
 
 

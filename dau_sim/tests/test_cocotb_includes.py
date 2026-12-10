@@ -24,8 +24,6 @@ from dau_sim.integrations.cocotb import run_cocotb_testbench
 
 def test_every_source_directory_is_offered_to_the_build(tmp_path: Path, monkeypatch) -> None:
     """Stand in for the runner and check what the build was asked for."""
-    import cocotb_tools.runner
-
     first, second = tmp_path / "a", tmp_path / "b"
     for directory in (first, second):
         directory.mkdir()
@@ -42,7 +40,7 @@ def test_every_source_directory_is_offered_to_the_build(tmp_path: Path, monkeypa
         def test(self, **kwargs) -> None:
             captured["tested"] = True
 
-    monkeypatch.setattr(cocotb_tools.runner, "get_runner", lambda _name: _Runner())
+    monkeypatch.setattr("dau_sim.integrations.cocotb._verilator_runner", _Runner)
     run_cocotb_testbench(sources=sources, hdl_toplevel="m", test_module="x", build_dir=tmp_path / "build")
 
     assert captured["includes"] == [first, second], "one include per directory, deduplicated and ordered"
