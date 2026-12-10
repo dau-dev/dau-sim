@@ -44,3 +44,21 @@ def test_every_source_directory_is_offered_to_the_build(tmp_path: Path, monkeypa
     run_cocotb_testbench(sources=sources, hdl_toplevel="m", test_module="x", build_dir=tmp_path / "build")
 
     assert captured["includes"] == [first, second], "one include per directory, deduplicated and ordered"
+
+
+def test_the_runner_takes_verilator_under_either_name(tmp_path: Path, monkeypatch) -> None:
+    """cocotb looks for ``verilator`` alone. The runner built here also
+    takes the ``verilator-cli`` the wheel installs."""
+    import pytest
+
+    from dau_sim.integrations.cocotb import _verilator_runner
+
+    runner = _verilator_runner()
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(SystemExit, match="not found under any of verilator, verilator-cli"):
+        runner._simulator_in_path_build_only()
+    wheel = tmp_path / "verilator-cli"
+    wheel.write_text("#!/bin/sh\n")
+    wheel.chmod(0o755)
+    runner._simulator_in_path_build_only()
+    assert runner.executable == str(wheel)
