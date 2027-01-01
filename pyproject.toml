@@ -35,7 +35,7 @@ dependencies = [
     "hydra-core",
     "pydantic",
     "pyslang",
-    "typer>=0.9.0",
+    "typer>=0.33.0",
     "rich",
 ]
 
