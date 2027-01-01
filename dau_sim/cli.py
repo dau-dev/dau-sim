@@ -51,8 +51,8 @@ def _explain(task: str, overrides: list[str], config_dir: Path | None) -> str:
 def run_sv(
     path: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True, help="SystemVerilog or Verilog source file.")],
     top: str | None = typer.Option(None, "--top", help="Top module name."),
-    cycles: int | None = typer.Option(None, min=1, help="Number of cycles."),
-    clock_period_us: float | None = typer.Option(None, "--clock-us", min=0.001, help="Clock period in microseconds."),
+    cycles: int | None = typer.Option(None, ge=1, help="Number of cycles."),
+    clock_period_us: float | None = typer.Option(None, "--clock-us", ge=0.001, help="Clock period in microseconds."),
     inputs: Annotated[list[str], typer.Option("--input", "-i", help="Signal assignments, e.g. -i en=1 -i a=0x10.")] = [],  # noqa: B006  # typer owns this default; body never mutates it
     vcd: Annotated[Path | None, typer.Option("--vcd", help="Optional output VCD path.")] = None,
     timescale: str | None = typer.Option(None, help="VCD timescale."),
@@ -96,12 +96,12 @@ def run_sv(
 def perf_sv(
     path: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True, help="SystemVerilog or Verilog source file.")],
     top: str | None = typer.Option(None, "--top", help="Top module name."),
-    cycles: int | None = typer.Option(None, min=1, help="Cycles per measured run."),
-    repeats: int | None = typer.Option(None, min=1, help="Measured repetitions."),
-    warmup: int | None = typer.Option(None, min=0, help="Warmup runs per repetition."),
+    cycles: int | None = typer.Option(None, ge=1, help="Cycles per measured run."),
+    repeats: int | None = typer.Option(None, ge=1, help="Measured repetitions."),
+    warmup: int | None = typer.Option(None, ge=0, help="Warmup runs per repetition."),
     inputs: Annotated[list[str], typer.Option("--input", "-i", help="Signal assignments, e.g. -i en=1.")] = [],  # noqa: B006  # typer owns this default; body never mutates it
-    amaranth_cps: float | None = typer.Option(None, "--amaranth-cps", min=0.0, help="Optional Amaranth baseline cycles/sec."),
-    verilator_cps: float | None = typer.Option(None, "--verilator-cps", min=0.0, help="Optional Verilator baseline cycles/sec."),
+    amaranth_cps: float | None = typer.Option(None, "--amaranth-cps", ge=0.0, help="Optional Amaranth baseline cycles/sec."),
+    verilator_cps: float | None = typer.Option(None, "--verilator-cps", ge=0.0, help="Optional Verilator baseline cycles/sec."),
     config_dir: Annotated[Path | None, typer.Option("--config-dir", help="Hydra overlay directory to compose with.")] = None,
     explain: bool = typer.Option(False, "--explain", help="Print the composed task and exit without running it."),
 ) -> None:
